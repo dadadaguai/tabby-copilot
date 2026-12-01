@@ -240,9 +240,9 @@ export class AgentService {
 
     // --------------------------------------------------- send / stop / gates
 
-    async send (text: string): Promise<void> {
+    async send (text: string, mode: 'immediate' | 'queued' = 'queued'): Promise<void> {
         const content = text.trim()
-        if (!content || this.busy) {
+        if (!content) {
             return
         }
         if (!this.configured) {
@@ -252,7 +252,8 @@ export class AgentService {
         }
         const active = this.registry.getActive()
         this.bindTerminalById(active?.id ?? null)
-        const user: UserMessage = { id: newId('m'), role: 'user', content, createdAt: nowIso() }
+        const pending = this.busy && mode === 'queued'
+        const user: UserMessage = { id: newId('m'), role: 'user', content, createdAt: nowIso(), pending: pending || undefined }
         this.session.messages.push(user)
         this.session.stats.turns++
         if (this.settings.autoTitle && !this.session.titleIsCustom && this.session.title === '新会话') {
@@ -263,7 +264,14 @@ export class AgentService {
             this.session.terminal = this.registry.describe(active)
         }
         this.touch()
-        this.turnPromise = this.runTurn()
+        if (this.busy) {
+            if (mode === 'immediate') {
+                // Interrupt the running turn; the active drain loop will pick this message up next.
+                this.stop()
+            }
+            return
+        }
+        this.turnPromise = this.drain()
         try {
             await this.turnPromise
         } finally {
@@ -292,6 +300,16 @@ export class AgentService {
         } catch {
             // the turn handles its own errors
         }
+    }
+
+    /** Remove a queued (pending) message before it is sent. */
+    withdraw (messageId: string): void {
+        const i = this.session.messages.findIndex(m => m.role === 'user' && m.id === messageId && m.pending)
+        if (i < 0) {
+            return
+        }
+        this.session.messages.splice(i, 1)
+        this.touch()
     }
 
     clearError (): void {
@@ -365,6 +383,28 @@ export class AgentService {
 
     // --------------------------------------------------------------- the loop
 
+    /** Run turns until there is no active or queued message left to answer. */
+    private async drain (): Promise<void> {
+        while (this.takeNext()) {
+            await this.runTurn()
+        }
+    }
+
+    /** Pick the next message to answer: the last non-pending user message, else the first queued one. */
+    private takeNext (): boolean {
+        const last = this.session.messages[this.session.messages.length - 1]
+        if (last?.role === 'user' && !last.pending) {
+            return true
+        }
+        for (const m of this.session.messages) {
+            if (m.role === 'user' && m.pending) {
+                m.pending = false
+                return true
+            }
+        }
+        return false
+    }
+
     private async runTurn (): Promise<void> {
         this.abortController = new AbortController()
         const signal = this.abortController.signal
@@ -421,12 +461,8 @@ export class AgentService {
                 console.error('[tabby-copilot] turn failed', e)
             }
         } finally {
-            if (assistant && !assistant.content && !assistant.toolCalls.length && !assistant.error && !assistant.interrupted) {
-                const i = this.session.messages.indexOf(assistant)
-                if (i >= 0) {
-                    this.session.messages.splice(i, 1)
-                }
-            }
+            // Keep even an empty assistant message: it marks the user turn as answered,
+            // so the drain loop knows to move on. buildMessages() skips empty assistants.
             this.abortController = null
             this.pendingQuestion = null
             this.setPhase('idle')

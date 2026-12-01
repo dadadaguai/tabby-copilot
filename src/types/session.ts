@@ -33,6 +33,8 @@ export interface UserMessage {
     role: 'user'
     content: string
     createdAt: string
+    /** Queued while the agent was busy; not yet sent to the model. */
+    pending?: boolean
 }
 
 export interface AssistantMessage {
