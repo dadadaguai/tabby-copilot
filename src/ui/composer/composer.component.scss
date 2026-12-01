@@ -48,6 +48,7 @@
                 opacity: .4;
                 cursor: default;
             }
+            &.queue { background: var(--copilot-warning); color: #1b1e23; }
             &.stop { background: var(--copilot-danger); }
         }
     }

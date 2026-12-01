@@ -6,8 +6,12 @@
     </div>
 
     <ng-container *ngFor="let m of messages; trackBy: trackMessage">
-      <div class="msg user" *ngIf="m.role === 'user'">
+      <div class="msg user" *ngIf="m.role === 'user'" [class.pending]="m.pending">
         <div class="bubble">{{ m.content }}</div>
+        <div class="pending-row" *ngIf="m.pending">
+          <span class="pending-tag"><i class="fas fa-clock"></i> 待发送</span>
+          <button class="withdraw-btn" type="button" (click)="withdraw(m.id)">撤回</button>
+        </div>
       </div>
 
       <div class="msg assistant" *ngIf="m.role === 'assistant'" [class.streaming]="isStreaming(m)">

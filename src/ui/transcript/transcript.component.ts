@@ -110,6 +110,11 @@ export class TranscriptComponent implements OnInit, OnDestroy {
         }
     }
 
+    /** Withdraw a queued (pending) message before it is sent. */
+    withdraw (messageId: string): void {
+        this.agent.withdraw(messageId)
+    }
+
     private async copyCode (code: string): Promise<void> {
         try {
             await navigator.clipboard.writeText(code)

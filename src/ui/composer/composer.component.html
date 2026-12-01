@@ -2,9 +2,15 @@
   <div class="input-row" [class.busy]="busy">
     <textarea #textarea rows="1" [(ngModel)]="draft" (input)="onInput()" (keydown)="onKeydown($event)"
               (mouseup)="onSelectCopy()" (contextmenu)="onContextMenu($event)"
-              [placeholder]="busy ? 'Copilot 正在思考…' : '让 Copilot 帮你干活…（Enter 发送，Shift+Enter 换行）'"
+              [placeholder]="busy ? 'Copilot 正在运行…（排队 / 立即打断 / 停止）' : '让 Copilot 帮你干活…（Enter 发送，Shift+Enter 换行）'"
               spellcheck="false"></textarea>
     <button class="send-btn" type="button" *ngIf="!busy" [disabled]="!canSend" (click)="send()" title="发送 (Enter)">
+      <i class="fas fa-arrow-up"></i>
+    </button>
+    <button class="send-btn queue" type="button" *ngIf="busy" [disabled]="!canSubmit" (click)="queueSend()" title="排队发送（本轮结束后再发）">
+      <i class="fas fa-clock"></i>
+    </button>
+    <button class="send-btn" type="button" *ngIf="busy" [disabled]="!canSubmit" (click)="sendImmediate()" title="立即发送（打断当前）">
       <i class="fas fa-arrow-up"></i>
     </button>
     <button class="send-btn stop" type="button" *ngIf="busy" (click)="stop()" title="停止">

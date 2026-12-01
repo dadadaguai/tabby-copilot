@@ -19,6 +19,9 @@ export function buildMessages (messages: SessionMessage[], options: PromptOption
     const out: ChatMessage[] = [{ role: 'system', content: system }]
     for (const m of messages) {
         if (m.role === 'user') {
+            if (m.pending) {
+                continue
+            }
             out.push({ role: 'user', content: m.content })
         } else if (m.role === 'assistant') {
             if (!m.content && !m.toolCalls.length) {

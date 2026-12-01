@@ -40,8 +40,12 @@ export class ComposerComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         return this.state?.phase !== 'idle'
     }
 
+    get canSubmit (): boolean {
+        return this.draft.trim().length > 0 && this.agent.configured
+    }
+
     get canSend (): boolean {
-        return !this.busy && this.draft.trim().length > 0 && this.agent.configured
+        return !this.busy && this.canSubmit
     }
 
     get provider (): string {
@@ -137,13 +141,31 @@ export class ComposerComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (!this.canSend) {
             return
         }
-        const text = this.draft
-        this.draft = ''
-        void this.agent.send(text)
+        this.submit()
+    }
+
+    sendImmediate (): void {
+        if (!this.canSubmit) {
+            return
+        }
+        this.submit('immediate')
+    }
+
+    queueSend (): void {
+        if (!this.canSubmit) {
+            return
+        }
+        this.submit('queued')
     }
 
     stop (): void {
         this.agent.stop()
+    }
+
+    private submit (mode?: 'immediate' | 'queued'): void {
+        const text = this.draft
+        this.draft = ''
+        void this.agent.send(text, mode)
     }
 
     onKeydown (event: KeyboardEvent): void {
