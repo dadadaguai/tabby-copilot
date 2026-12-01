@@ -33,7 +33,7 @@ export class AnthropicProvider implements ChatProvider {
             ...extra,
         }
         if (system) {
-            body.system = system
+            body.system = [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }]
         }
         if (tools.length) {
             body.tools = toAnthropicTools(tools)
@@ -171,6 +171,11 @@ function toAnthropicMessages (messages: ChatMessage[]): { system: string, messag
     // drop the internal marker
     for (const m of out) {
         delete m.__toolResults
+    }
+    // cache the conversation prefix up to the last message (Anthropic prompt caching)
+    const lastBlocks = out[out.length - 1]?.content
+    if (Array.isArray(lastBlocks) && lastBlocks.length) {
+        lastBlocks[lastBlocks.length - 1].cache_control = { type: 'ephemeral' }
     }
     return { system, messages: out }
 }
