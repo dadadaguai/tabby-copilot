@@ -18,6 +18,7 @@ import { AgentService } from './core/agent.service'
 import { FileService } from './core/file.service'
 import { SessionStoreService } from './core/session-store.service'
 import { ModelCatalogService } from './core/model-catalog.service'
+import { SkillService } from './core/skill.service'
 import { CONFIG_ACCESSOR } from './core/config-token'
 import { CONFIG_KEY, DEFAULT_CONFIG } from './types/config'
 
@@ -52,6 +53,7 @@ import { CopilotMarkdownPipe } from './ui/pipes/markdown.pipe'
         TerminalRegistryService,
         PanelHostService,
         ModelCatalogService,
+        SkillService,
         {
             provide: CONFIG_ACCESSOR,
             useFactory: (config: ConfigService) => () => ({ ...DEFAULT_CONFIG, ...(config.store?.[CONFIG_KEY] ?? {}) }),

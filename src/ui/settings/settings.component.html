@@ -95,4 +95,11 @@
     <input id="copilot-context-chars" type="number" class="copilot-input" min="1000"
            [ngModel]="c.maxContextChars" (ngModelChange)="setInt('maxContextChars', $event)" />
   </div>
+
+  <div class="form-group">
+    <label for="copilot-skill-dirs">Skill 目录（每行一个）</label>
+    <textarea id="copilot-skill-dirs" class="copilot-input" [ngModel]="skillDirsText" (ngModelChange)="setSkillDirs($event)"
+              rows="2" placeholder="~/.tabby-copilot/skills"></textarea>
+    <div class="hint">目录里放 SKILL.md（frontmatter 含 name + description），启动后注入系统提示，模型按需用 load_skill 工具加载全文。支持 ~ 展开。</div>
+  </div>
 </div>

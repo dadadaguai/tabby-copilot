@@ -1,4 +1,5 @@
 import { AgentTool, ApprovalRequirement } from './types'
+import { loadSkillTool } from './load-skill'
 import { assessCommand, maxRisk, normalizeRisk } from '../util/risk'
 import { countLines, formatDuration } from '../util/text'
 import { RunResult, translateKeys } from '../terminal-runner'
@@ -364,6 +365,7 @@ export const ALL_TOOLS: AgentTool[] = [
     focusTerminalTool,
     readFileTool,
     listDirTool,
+    loadSkillTool,
 ]
 
 export function findTool (name: string): AgentTool | undefined {
