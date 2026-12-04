@@ -12,6 +12,7 @@ import { matchScore } from './terminal-descriptor'
 import { TerminalEntry, TerminalRegistryService } from './terminal-registry.service'
 import { FileService } from './file.service'
 import { SessionStoreService } from './session-store.service'
+import { SkillService } from './skill.service'
 import { autoTitle, createSession, isEmptySession } from './session-utils'
 import { ALL_TOOLS, findTool } from './tools'
 import { ToolContext } from './tools/types'
@@ -64,6 +65,7 @@ export class AgentService {
         private registry: TerminalRegistryService,
         private fileService: FileService,
         public store: SessionStoreService,
+        private skills: SkillService,
     ) {
         this.session = this.state.value.session
         this.runner = new TerminalRunner(registry)
@@ -705,6 +707,8 @@ export class AgentService {
                 }
                 return this.fileService.listDir(t, path)
             },
+            loadSkill: name => this.skills.load(name),
+            listSkills: () => this.skills.list().map(s => s.name),
             requestApproval: message => {
                 record.status = 'pending_approval'
                 record.progress = message
@@ -730,9 +734,10 @@ export class AgentService {
     // ------------------------------------------------------- prompt building
 
     private buildMessages (): ChatMessage[] {
+        const skillsPrompt = this.skills.formatSkillsForPrompt(this.skills.list())
         return buildMessages(this.session.messages, {
             systemPrompt: systemPromptTemplate,
-            additionalSystemPrompt: this.settings.additionalSystemPrompt,
+            additionalSystemPrompt: [this.settings.additionalSystemPrompt, skillsPrompt].filter(Boolean).join('\n\n'),
             maxToolResultChars: this.settings.maxToolResultChars,
             maxContextChars: this.settings.maxContextChars,
         })

@@ -47,6 +47,15 @@ export class CopilotSettingsComponent implements OnInit {
         this.save()
     }
 
+    get skillDirsText (): string {
+        return (this.c.skillDirs ?? []).join('\n')
+    }
+
+    setSkillDirs (value: string): void {
+        this.c.skillDirs = value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+        this.save()
+    }
+
     save (): void {
         this.config.save()
     }

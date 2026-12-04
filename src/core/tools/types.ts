@@ -28,6 +28,8 @@ export interface ToolContext {
     grantPath (path: string): void
     readFile (path: string, lines?: number, offset?: number): Promise<string>
     listDir (path: string): Promise<string>
+    loadSkill (name: string): string | null
+    listSkills (): string[]
     requestApproval (message: string): Promise<boolean>
 }
 

@@ -33,6 +33,8 @@ export interface CopilotConfig {
     defaultCommandTimeout: number
     showReasoning: boolean
     autoTitle: boolean
+    /** Directories scanned for Agent Skills (SKILL.md), one entry per array item. */
+    skillDirs: string[]
 }
 
 export const CONFIG_KEY = 'tabbyCopilot'
@@ -58,6 +60,7 @@ export const DEFAULT_CONFIG: CopilotConfig = {
     defaultCommandTimeout: 60,
     showReasoning: true,
     autoTitle: true,
+    skillDirs: [],
 }
 
 export const HOTKEY_IDS = {
