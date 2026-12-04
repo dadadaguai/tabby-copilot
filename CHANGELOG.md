@@ -2,6 +2,11 @@
 
 所有显著变更都记录于此。版本规则：小功能 `0.0.x` 递增，功能累积升级 `0.x.0`。
 
+## v0.3.0 — 2026-12-04
+
+- 支持 Agent Skills：扫描 SKILL.md（frontmatter name + description），技能名+描述注入系统提示，模型按需用 load_skill 工具加载全文；设置页可配置 Skill 目录。
+- DeepSeek 缓存命中率：上下文裁剪从「就地改写旧工具输出」改为「整段丢弃最旧交换」，保留前缀字节级稳定。
+
 ## v0.2.9 — 2026-12-01
 
 - Claude（Anthropic）开启 prompt 缓存：系统提示与对话前缀加 `cache_control`，提升缓存命中率。
