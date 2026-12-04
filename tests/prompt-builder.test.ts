@@ -11,7 +11,7 @@ test('fitContextBudget keeps small prompts unchanged', () => {
     assert.deepStrictEqual(fitContextBudget(msgs, 1000), msgs)
 })
 
-test('fitContextBudget elides old tool output first', () => {
+test('fitContextBudget drops the oldest exchange, keeping the prefix byte-stable', () => {
     const big = 'x'.repeat(1000)
     const msgs: ChatMessage[] = [
         { role: 'system', content: 'sys' },
@@ -21,8 +21,7 @@ test('fitContextBudget elides old tool output first', () => {
         { role: 'user', content: 'final question' },
     ]
     const out = fitContextBudget(msgs, 500)
-    const toolMsg = out.find(m => m.role === 'tool')
-    assert.ok(toolMsg && toolMsg.content.includes('elided'), 'tool output should be elided')
     assert.strictEqual(out[0].role, 'system')
+    assert.ok(!out.some(m => m.role === 'tool'), 'the whole old exchange (with its tool result) should be dropped, not elided')
     assert.ok(out.some(m => m.role === 'user' && m.content === 'final question'), 'last user message preserved')
 })

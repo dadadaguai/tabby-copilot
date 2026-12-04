@@ -55,23 +55,10 @@ export function fitContextBudget (messages: ChatMessage[], maxChars: number): Ch
         return messages
     }
     const out: ChatMessage[] = messages.map(m => ({ ...m }))
-    const lastUserIdx = (() => {
-        for (let i = out.length - 1; i >= 0; i--) {
-            if (out[i].role === 'user') {
-                return i
-            }
-        }
-        return out.length
-    })()
-    // 1. elide old tool results, oldest first
-    for (let i = 1; i < lastUserIdx && messagesSize(out) > maxChars; i++) {
-        const m = out[i]
-        if (m.role === 'tool' && m.content.length > 200) {
-            out[i] = { ...m, content: `[earlier output elided to save context – ${m.content.length} chars]` }
-        }
-    }
-    // 2. drop the oldest exchanges, keeping tool results together with their call
-    let dropped = false
+    // Drop the oldest exchanges (keeping tool results with their call), never the
+    // system prompt or the last user turn. Dropping whole exchanges — instead of
+    // editing tool output in place — keeps the retained prefix byte-stable, which
+    // is what makes prompt caching hit.
     while (messagesSize(out) > maxChars) {
         const lastUser = (() => {
             for (let i = out.length - 1; i >= 0; i--) {
@@ -90,16 +77,6 @@ export function fitContextBudget (messages: ChatMessage[], maxChars: number): Ch
             while (out[1] && out[1].role === 'tool') {
                 out.splice(1, 1)
             }
-        }
-        dropped = true
-    }
-    if (dropped) {
-        const notice = '[earlier conversation truncated to fit the context window]'
-        const first = out[1]
-        if (first && first.role === 'user') {
-            out[1] = { ...first, content: `${notice}\n\n${first.content}` }
-        } else {
-            out.splice(1, 0, { role: 'user', content: notice })
         }
     }
     return out
